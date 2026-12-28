@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakMate-AI | Trợ Lý Luyện Nói & Phản Xạ Tiếng Anh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Quicksand for playful, friendly look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        skyPastel: '#E0F2FE',
+                        skyBright: '#38BDF8',
+                        sunYellow: '#FDE047',
+                        sunWarm: '#FACC15',
+                        peachSoft: '#FFEDD5',
+                        peachBright: '#FB923C',
+                        mintSoft: '#DCFCE7',
+                        mintBright: '#34D399',
+                        pinkCandy: '#FCE7F3',
+                        pinkBright: '#F472B6',
+                        purpleSoft: '#F3E8FF',
+                        purpleBright: '#A855F7',
+                    },
+                    boxShadow: {
+                        'clay': '0 10px 25px -5px rgba(56, 189, 248, 0.25), 0 8px 10px -6px rgba(56, 189, 248, 0.1)',
+                        'clay-card': '0 12px 0px rgba(0, 0, 0, 0.06), 0 15px 25px rgba(0,0,0,0.05)',
+                        'btn-bounce': '0 5px 0px rgba(0, 0, 0, 0.15)',
+                        'btn-blue': '0 5px 0px #0284C7',
+                        'btn-pink': '0 5px 0px #DB2777',
+                        'btn-green': '0 5px 0px #059669',
+                        'btn-yellow': '0 5px 0px #CA8A04',
+                        'btn-purple': '0 5px 0px #7E22CE',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Playful animated background pattern */
+        body {
+            background-color: #F0F9FF;
+            background-image: 
+                radial-gradient(#BAE6FD 2px, transparent 2px),
+                radial-gradient(#FDE68A 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Floating blobs */
+        .bg-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            opacity: 0.55;
+            animation: floatBlob 12s infinite alternate ease-in-out;
+        }
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        /* Bouncy tactile button effect */
+        .btn-tactile {
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-tactile:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* Chat bubble slide in */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(15px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Floating mascot animation */
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: floatY 3s ease-in-out infinite;
+        }
+
+        /* Mic pulse */
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+        .mic-recording {
+            animation: pulseRing 1.5s infinite;
+            background-color: #F43F5E !important;
+            color: white !important;
+        }
+
+        /* Flashcard 3D Flip */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E0F2FE;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7DD3FC;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38BDF8;
+        }
+        
+        /* Loading dots */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Background Decorative Blobs -->
+    <div class="bg-blob w-96 h-96 bg-sky-300 top-0 -left-20"></div>
+    <div class="bg-blob w-80 h-80 bg-pink-300 bottom-10 -right-10" style="animation-delay: -4s;"></div>
+    <div class="bg-blob w-72 h-72 bg-yellow-200 top-1/2 left-1/3" style="animation-delay: -8s;"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white text-2xl shadow-md animate-float border-2 border-white">
+                    🤖
+                </div>
+                <div>
+                    <h1 class="font-display font-black text-xl sm:text-2xl bg-gradient-to-r from-sky-500 via-purple-500 to-pink-500 bg-clip-text text-transparent leading-tight">
+                        SpeakMate-AI
+                    </h1>
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Nice Talking With You • Luyện Phản Xạ</p>
+                </div>
+            </div>
+
+            <!-- Stats Pill Bar (XP, Streak, Level) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-orange-100 border-2 border-orange-300 text-orange-600 px-3 py-1.5 rounded-full font-extrabold text-sm shadow-sm" title="Chuỗi ngày học liên tiếp">
+                    <span class="text-base">🔥</span>
+                    <span id="stat-streak">1</span> <span class="hidden sm:inline">ngày</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-yellow-100 border-2 border-yellow-300 text-yellow-700 px-3 py-1.5 rounded-full font-extrabold text-sm shadow-sm" title="Điểm kinh nghiệm">
+                    <span class="text-base">⭐</span>
+                    <span id="stat-xp">0</span> XP
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 bg-purple-100 border-2 border-purple-300 text-purple-700 px-3 py-1.5 rounded-full font-extrabold text-sm shadow-sm">
+                    <span>🎓</span>
+                    <span id="stat-level">Lv.1 Tân binh</span>
+                </div>
+                <button onclick="openSettingsModal()" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-sky-100 border-2 border-slate-200 hover:border-sky-300 text-slate-600 transition-colors" title="Cài đặt giọng nói & trình độ">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Navigation Bar -->
+        <nav class="max-w-7xl mx-auto px-4 pb-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('home')" id="nav-home" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm whitespace-nowrap transition-all border-2">
+                <span>🏠</span> Lộ trình (Units)
+            </button>
+            <button onclick="switchTab('roleplay')" id="nav-roleplay" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm whitespace-nowrap transition-all border-2">
+                <span>💬</span> Chatbot Mô phỏng
+            </button>
+            <button onclick="switchTab('tutor')" id="nav-tutor" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm whitespace-nowrap transition-all border-2">
+                <span>🧑‍🏫</span> Tutor AI Sửa lỗi
+            </button>
+            <button onclick="switchTab('study')" id="nav-study" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm whitespace-nowrap transition-all border-2">
+                <span>🎒</span> Trợ lý Học tập
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-20">
+
+        <!-- ================= TAB 1: HOME & ROADMAP ================= -->
+        <section id="tab-home" class="tab-content space-y-6">
+            <!-- Hero Welcome Banner -->
+            <div class="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 rounded-[2rem] p-6 sm:p-8 text-white shadow-clay relative overflow-hidden border-4 border-white">
+                <div class="absolute -right-10 -bottom-10 text-9xl opacity-20 select-none">🎉</div>
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <span class="inline-block bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase">
+                        ✨ Dựa theo giáo trình Nice Talking With You
+                    </span>
+                    <h2 class="font-display font-black text-2xl sm:text-4xl leading-tight">
+                        Chào bạn! Sẵn sàng bật mic nói tiếng Anh thật tự tin chưa? 🚀
+                    </h2>
+                    <p class="text-sky-50 font-semibold text-sm sm:text-base">
+                        Không sợ sai, không lo bí từ! Chọn một chủ đề bên dưới để trò chuyện cùng SpeakMate-AI, luyện phản xạ 10 giây và nhận nhận xét dễ thương từ Gia sư AI nhé.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="startRoleplayUnit(1)" class="btn-tactile bg-yellow-300 hover:bg-yellow-200 text-slate-900 font-black px-6 py-3 rounded-2xl shadow-btn-yellow flex items-center gap-2 text-sm sm:text-base">
+                            <span>🎤</span> Luyện nói ngay (Unit 1)
+                        </button>
+                        <button onclick="switchTab('tutor')" class="btn-tactile bg-white/20 hover:bg-white/30 backdrop-blur-sm border-2 border-white text-white font-extrabold px-5 py-3 rounded-2xl flex items-center gap-2 text-sm sm:text-base">
+                            <span>✨</span> Thử hỏi Tutor AI
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Heading -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-display font-black text-2xl text-slate-800 flex items-center gap-2">
+                        <span>🗺️</span> Lộ trình Giao tiếp Đời sống
+                    </h3>
+                    <p class="text-slate-500 font-semibold text-sm">Các chủ đề quen thuộc kèm câu mở đầu (Conversation Starters) & câu hỏi nối tiếp.</p>
+                </div>
+                <span class="bg-mintSoft border-2 border-mintBright text-emerald-700 px-3 py-1 rounded-full text-xs font-extrabold self-start sm:self-auto">
+                    6 Chủ đề thú vị
+                </span>
+            </div>
+
+            <!-- Units Grid (Rendered by JS) -->
+            <div id="units-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: ROLEPLAY CHATBOT ================= -->
+        <section id="tab-roleplay" class="tab-content hidden space-y-4">
+            <!-- Roleplay Control Header -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border-4 border-sky-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🎭</span>
+                        <label for="roleplay-unit-select" class="font-extrabold text-sm text-slate-600 hidden sm:inline">Chủ đề:</label>
+                        <select id="roleplay-unit-select" onchange="changeRoleplayScenario()" class="bg-sky-50 border-2 border-sky-200 rounded-xl px-3 py-2 font-bold text-sm text-sky-900 focus:outline-none focus:border-sky-400">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <button onclick="resetRoleplayChat()" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-2 rounded-xl flex items-center gap-1 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Làm mới
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Toggle Vietnamese Translation -->
+                    <button id="btn-toggle-vi" onclick="toggleTranslation()" class="text-xs font-extrabold px-3 py-2 rounded-xl border-2 transition flex items-center gap-1.5 bg-purple-50 border-purple-300 text-purple-700">
+                        <span>🇻🇳</span> Dịch nghĩa: <span id="vi-status-text">BẬT</span>
+                    </button>
+                    <!-- Reflex 10s Challenge Toggle -->
+                    <button id="btn-toggle-reflex" onclick="toggleReflexMode()" class="text-xs font-extrabold px-3 py-2 rounded-xl border-2 transition flex items-center gap-1.5 bg-white border-orange-200 text-orange-600 hover:bg-orange-50">
+                        <span>⚡</span> Phản xạ 10s: <span id="reflex-status-text">TẮT</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reflex Countdown Banner (Only shown when active) -->
+            <div id="reflex-banner" class="hidden bg-gradient-to-r from-orange-400 to-rose-400 text-white rounded-2xl p-3 flex items-center justify-between shadow-md border-2 border-white animate-pop">
+                <div class="flex items-center gap-2 font-extrabold text-sm">
+                    <span class="text-xl animate-bounce">⏰</span>
+                    <span>Thử thách phản xạ nhanh! Hãy trả lời ngay trước khi hết giờ:</span>
+                </div>
+                <div id="reflex-timer" class="bg-white text-rose-500 font-black text-xl px-4 py-1 rounded-xl shadow-inner min-w-[60px] text-center">
+                    10s
+                </div>
+            </div>
+
+            <!-- Chat Window -->
+            <div class="bg-white rounded-[2rem] border-4 border-sky-100 shadow-clay overflow-hidden flex flex-col h-[540px] sm:h-[580px]">
+                <!-- Chat Info Strip -->
+                <div id="roleplay-scenario-strip" class="bg-sky-50 px-5 py-2.5 border-b-2 border-sky-100 flex items-center justify-between text-xs font-bold text-sky-700">
+                    <span id="scenario-desc">Tình huống: Làm quen bạn mới ở trường</span>
+                    <span class="flex items-center gap-1 text-emerald-600">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> AI Đang sẵn sàng
+                    </span>
+                </div>
+
+                <!-- Messages List -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[#F8FAFC]">
+                    <!-- Messages rendered here -->
+                </div>
+
+                <!-- Hint Drawer (Collapsible) -->
+                <div id="hint-box" class="hidden bg-amber-50 border-t-2 border-amber-200 px-4 py-3 text-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="font-extrabold text-amber-700 text-xs uppercase mb-1">💡 Gợi ý trả lời (nhấn để điền nhanh):</p>
+                            <div id="hint-content" class="flex flex-wrap gap-2">
+                                <!-- Dynamic hint buttons -->
+                            </div>
+                        </div>
+                        <button onclick="document.getElementById('hint-box').classList.add('hidden')" class="text-amber-500 hover:text-amber-700">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Input Bar -->
+                <div class="p-3 sm:p-4 bg-white border-t-2 border-sky-100">
+                    <div class="flex items-center gap-2">
+                        <!-- Hint Button -->
+                        <button onclick="getRoleplayHint()" id="btn-hint" class="btn-tactile shrink-0 bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-700 p-3 rounded-2xl font-extrabold text-sm flex items-center gap-1" title="Bí từ? Xem gợi ý trả lời!">
+                            <span>💡</span>
+                            <span class="hidden sm:inline">Gợi ý</span>
+                        </button>
+
+                        <!-- Mic Button -->
+                        <button onclick="toggleSpeechRecognition('roleplay')" id="btn-mic-roleplay" class="btn-tactile shrink-0 bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 text-pink-600 p-3 rounded-2xl font-extrabold transition" title="Nhấn để nói tiếng Anh">
+                            <i data-lucide="mic" class="w-5 h-5"></i>
+                        </button>
+
+                        <!-- Text Input -->
+                        <input type="text" id="chat-input" onkeypress="if(event.key==='Enter') sendRoleplayMessage()" placeholder="Nhập hoặc nhấn Mic để nói tiếng Anh..." class="flex-1 bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white rounded-2xl px-4 py-3 text-sm sm:text-base font-bold outline-none transition">
+
+                        <!-- Send Button -->
+                        <button onclick="sendRoleplayMessage()" id="btn-send-chat" class="btn-tactile shrink-0 bg-sky-400 hover:bg-sky-500 text-white px-4 sm:px-5 py-3 rounded-2xl font-black shadow-btn-blue flex items-center gap-1.5">
+                            <i data-lucide="send" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                            <span class="hidden sm:inline">Gửi</span>
+                        </button>
+                    </div>
+                    <p id="mic-status-roleplay" class="text-[11px] text-center font-bold text-slate-400 mt-1.5 hidden">
+                        🎙️ Đang lắng nghe tiếng Anh của bạn... hãy nói rõ ràng nhé!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: TUTOR AI ================= -->
+        <section id="tab-tutor" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-pink-400 to-purple-400 rounded-[2rem] p-6 text-white shadow-clay border-4 border-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl flex items-center gap-2">
+                        <span>🧑‍🏫</span> Gia Sư AI Sửa Lỗi & Phản Xạ
+                    </h2>
+                    <p class="text-pink-50 font-semibold text-sm mt-1">
+                        Nhập bất kỳ câu tiếng Anh nào (hoặc câu tiếng Việt bạn muốn dịch sang tiếng Anh tự nhiên). SpeakMate sẽ chấm điểm, sửa lỗi và gợi ý cách nói hay hơn!
+                    </p>
+                </div>
+                <div class="text-5xl animate-float">✨</div>
+            </div>
+
+            <!-- Tutor Input Card -->
+            <div class="bg-white rounded-[2rem] p-5 sm:p-6 border-4 border-pink-100 shadow-sm space-y-4">
+                <div class="flex flex-wrap gap-2">
+                    <span class="text-xs font-extrabold text-slate-400 uppercase self-center mr-1">Thử nhanh:</span>
+                    <button onclick="fillTutorSample('Yesterday I go to cinema with my friend and it very funny.')" class="text-xs bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 font-bold px-3 py-1.5 rounded-full transition">"Yesterday I go to cinema..."</button>
+                    <button onclick="fillTutorSample('Tôi muốn rủ bạn đi uống trà sữa vào cuối tuần này')" class="text-xs bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 font-bold px-3 py-1.5 rounded-full transition">"Rủ bạn đi uống trà sữa..."</button>
+                    <button onclick="fillTutorSample('I very like listen music when I am free time.')" class="text-xs bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold px-3 py-1.5 rounded-full transition">"I very like listen music..."</button>
+                </div>
+
+                <textarea id="tutor-input" rows="3" placeholder="Ví dụ: 'Hello, I am very like play soccer' hoặc 'Hôm nay trời đẹp quá, bạn có muốn đi dạo không?'..." class="w-full bg-slate-50 border-2 border-slate-200 focus:border-pink-400 focus:bg-white rounded-2xl p-4 font-bold text-slate-700 outline-none resize-none transition"></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="toggleSpeechRecognition('tutor')" id="btn-mic-tutor" class="btn-tactile bg-slate-100 hover:bg-pink-100 border-2 border-slate-200 hover:border-pink-300 text-slate-700 px-4 py-2.5 rounded-2xl font-extrabold text-sm flex items-center gap-2">
+                        <i data-lucide="mic" class="w-4 h-4"></i> Nói bằng Mic
+                    </button>
+                    <button onclick="analyzeWithTutorAI()" id="btn-analyze-tutor" class="btn-tactile bg-pink-500 hover:bg-pink-600 text-white px-6 py-3 rounded-2xl font-black shadow-btn-pink flex items-center gap-2">
+                        <span>🔍</span> Phân tích & Sửa lỗi ngay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tutor Loading State -->
+            <div id="tutor-loading" class="hidden bg-white rounded-[2rem] p-8 border-4 border-purple-100 text-center space-y-3">
+                <div class="text-5xl animate-bounce">🧐</div>
+                <p class="font-extrabold text-purple-600 text-lg">Gia sư SpeakMate đang soi câu giúp bạn...</p>
+                <p class="text-slate-400 text-sm font-semibold">Đợi xíu nhé, sẽ có điểm số và mẹo nói cực hay luôn!</p>
+            </div>
+
+            <!-- Tutor Result Card -->
+            <div id="tutor-result" class="hidden space-y-4 animate-pop">
+                <!-- Dynamically filled -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: SMART STUDY ASSISTANT ================= -->
+        <section id="tab-study" class="tab-content hidden space-y-6">
+            <!-- Sub-navigation pills -->
+            <div class="flex flex-wrap gap-2 bg-white/80 p-2 rounded-2xl border-2 border-mintBright/30 w-fit">
+                <button onclick="switchStudySubtab('flashcards')" id="subtab-flashcards" class="study-sub-btn px-4 py-2 rounded-xl font-extrabold text-sm bg-emerald-400 text-white shadow-sm transition">
+                    🃏 Flashcards Từ vựng
+                </button>
+                <button onclick="switchStudySubtab('quiz')" id="subtab-quiz" class="study-sub-btn px-4 py-2 rounded-xl font-extrabold text-sm text-slate-600 hover:bg-slate-100 transition">
+                    ⚡ Quiz Phản xạ AI
+                </button>
+                <button onclick="switchStudySubtab('plan')" id="subtab-plan" class="study-sub-btn px-4 py-2 rounded-xl font-extrabold text-sm text-slate-600 hover:bg-slate-100 transition">
+                    📅 Kế hoạch học tập
+                </button>
+            </div>
+
+            <!-- Subtab 1: Flashcards -->
+            <div id="study-flashcards" class="study-content space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display font-black text-2xl text-slate-800">Kho Thẻ Mẫu Câu & Từ Vựng</h3>
+                        <p class="text-slate-500 font-semibold text-sm">Nhấn vào thẻ để lật xem nghĩa tiếng Việt & ví dụ thực tế.</p>
+                    </div>
+                    <select id="flashcard-unit-filter" onchange="renderFlashcards()" class="bg-white border-2 border-emerald-200 rounded-xl px-4 py-2 font-bold text-sm text-emerald-800 outline-none">
+                        <option value="all">Tất cả chủ đề</option>
+                    </select>
+                </div>
+
+                <!-- Interactive Flip Card Showcase -->
+                <div class="max-w-xl mx-auto">
+                    <div class="perspective-1000 w-full h-64 cursor-pointer" onclick="flipCurrentCard()">
+                        <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+                            <!-- Front -->
+                            <div class="absolute inset-0 backface-hidden bg-gradient-to-br from-emerald-400 to-teal-500 text-white rounded-[2rem] p-6 shadow-clay border-4 border-white flex flex-col items-center justify-center text-center">
+                                <span id="fc-badge" class="bg-white/25 px-3 py-1 rounded-full text-xs font-extrabold mb-3">Unit 1</span>
+                                <h4 id="fc-front-en" class="font-display font-black text-2xl sm:text-3xl mb-3">How's it going?</h4>
+                                <p class="text-emerald-50 text-xs font-bold flex items-center gap-1">
+                                    <span>👆</span> Nhấn để lật xem nghĩa & phát âm
+                                </p>
+                            </div>
+                            <!-- Back -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white text-slate-800 rounded-[2rem] p-6 shadow-clay border-4 border-emerald-300 flex flex-col items-center justify-center text-center">
+                                <p id="fc-back-vi" class="font-black text-xl sm:text-2xl text-emerald-600 mb-2">Dạo này bạn sao rồi?</p>
+                                <p id="fc-back-example" class="text-slate-600 font-semibold text-sm italic bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100">
+                                    "Hey Minh! How's it going?"
+                                </p>
+                                <button onclick="event.stopPropagation(); speakText(document.getElementById('fc-front-en').innerText)" class="mt-4 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-extrabold px-4 py-1.5 rounded-full text-xs flex items-center gap-1.5 transition">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i> Nghe phát âm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Controls -->
+                    <div class="flex items-center justify-between mt-5 gap-3">
+                        <button onclick="prevCard()" class="btn-tactile bg-white border-2 border-slate-200 hover:border-emerald-300 px-5 py-2.5 rounded-2xl font-extrabold text-slate-700">
+                            ← Thẻ trước
+                        </button>
+                        <span id="fc-counter" class="font-black text-slate-500 text-sm">1 / 12</span>
+                        <button onclick="nextCard()" class="btn-tactile bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-2xl font-extrabold shadow-btn-green">
+                            Thẻ tiếp →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtab 2: AI Reflex Quiz -->
+            <div id="study-quiz" class="study-content hidden space-y-5">
+                <div class="bg-white rounded-[2rem] p-6 border-4 border-yellow-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-display font-black text-2xl text-slate-800">⚡ Mini Quiz Phản Xạ Tự Nhiên</h3>
+                        <p class="text-slate-500 font-semibold text-sm">Gemini AI sẽ tạo ngẫu nhiên 3 câu hỏi chọn lời đáp tự nhiên nhất!</p>
+                    </div>
+                    <button onclick="generateAIQuiz()" id="btn-gen-quiz" class="btn-tactile bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-black px-6 py-3 rounded-2xl shadow-btn-yellow flex items-center gap-2">
+                        <span>🎲</span> Tạo đề phản xạ mới
+                    </button>
+                </div>
+
+                <div id="quiz-container" class="space-y-4">
+                    <div class="bg-yellow-50/70 border-2 border-dashed border-yellow-300 rounded-[2rem] p-10 text-center text-slate-500 font-bold">
+                        Nhấn nút <strong>"Tạo đề phản xạ mới"</strong> ở trên để bắt đầu thử thách nhé! 🚀
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subtab 3: Study Plan Generator -->
+            <div id="study-plan" class="study-content hidden space-y-5">
+                <div class="bg-white rounded-[2rem] p-6 border-4 border-indigo-100 shadow-sm space-y-4">
+                    <h3 class="font-display font-black text-2xl text-slate-800">📅 Tạo Lộ Trình Luyện Nói Cá Nhân Hóa</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1.5">Mục tiêu của bạn</label>
+                            <select id="plan-goal" class="w-full bg-indigo-50 border-2 border-indigo-200 rounded-xl px-4 py-2.5 font-bold text-sm text-indigo-900 outline-none">
+                                <option value="Lấy lại gốc tiếng Anh và hết sợ nói">Lấy lại gốc & hết sợ nói</option>
+                                <option value="Ôn thi nói tiếng Anh ở trường phổ thông">Ôn thi nói ở trường phổ thông</option>
+                                <option value="Giao tiếp đời sống hàng ngày tự nhiên">Giao tiếp đời sống hàng ngày</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-500 uppercase mb-1.5">Thời gian học mỗi ngày</label>
+                            <select id="plan-time" class="w-full bg-indigo-50 border-2 border-indigo-200 rounded-xl px-4 py-2.5 font-bold text-sm text-indigo-900 outline-none">
+                                <option value="10 phút mỗi ngày">10 phút / ngày (Nhẹ nhàng)</option>
+                                <option value="20 phút mỗi ngày">20 phút / ngày (Đều đặn)</option>
+                                <option value="30 phút mỗi ngày">30 phút / ngày (Tăng tốc)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="generateStudyPlan()" id="btn-gen-plan" class="btn-tactile bg-indigo-500 hover:bg-indigo-600 text-white font-black px-6 py-3 rounded-2xl shadow-btn-purple flex items-center gap-2">
+                        <span>✨</span> Nhờ AI lập kế hoạch 7 ngày
+                    </button>
+                </div>
+
+                <div id="plan-result" class="hidden bg-white rounded-[2rem] p-6 border-4 border-indigo-100 shadow-sm space-y-3 animate-pop">
+                    <!-- Plan content -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-6 border-4 border-sky-200 shadow-2xl space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-black text-xl text-slate-800 flex items-center gap-2">
+                    <span>⚙️</span> Cài đặt SpeakMate
+                </h3>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Tốc độ đọc giọng AI (Speaking Speed)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setVoiceSpeed(0.75)" data-speed="0.75" class="speed-opt py-2.5 rounded-xl font-extrabold text-sm border-2 transition">0.75x Chậm</button>
+                        <button onclick="setVoiceSpeed(1.0)" data-speed="1" class="speed-opt py-2.5 rounded-xl font-extrabold text-sm border-2 transition">1.0x Vừa</button>
+                        <button onclick="setVoiceSpeed(1.2)" data-speed="1.2" class="speed-opt py-2.5 rounded-xl font-extrabold text-sm border-2 transition">1.2x Nhanh</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Trình độ của bạn (Level)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setUserLevel('Mới bắt đầu')" data-lvl="Mới bắt đầu" class="lvl-opt py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition">Mới bắt đầu</button>
+                        <button onclick="setUserLevel('Cơ bản')" data-lvl="Cơ bản" class="lvl-opt py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition">Cơ bản</button>
+                        <button onclick="setUserLevel('Tự tin')" data-lvl="Tự tin" class="lvl-opt py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition">Tự tin</button>
+                    </div>
+                </div>
+
+                <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200 text-xs font-semibold text-sky-800">
+                    💡 Mẹo: Để nghe rõ hơn, hãy chọn <strong>0.75x Chậm</strong> nếu bạn mới bắt đầu luyện nghe phản xạ nhé!
+                </div>
+            </div>
+
+            <button onclick="closeSettingsModal()" class="w-full btn-tactile bg-sky-400 hover:bg-sky-500 text-white font-black py-3 rounded-2xl shadow-btn-blue">
+                Lưu & Đóng
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Application Script -->
+    <script>
+        // ================= GEMINI API CONFIG =================
+        // Note: Leave apiKey empty as Canvas automatically injects it at runtime
+        const apiKey = "";
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        async function callGeminiAPI(prompt, systemInstruction = "", jsonSchema = null) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }]
+            };
+            if (systemInstruction) {
+                payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+            if (jsonSchema) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json",
+                    responseSchema: jsonSchema
+                };
+            }
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 4; attempt++) {
+                try {
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("No response text");
+                    return text;
+                } catch (err) {
+                    if (attempt === 3) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // ================= NICE TALKING WITH YOU DATA =================
+        const UNITS = [
+            {
+                id: 1,
+                title: "Hello & Meeting Friends",
+                viTitle: "Làm quen & Kết bạn mới",
+                emoji: "👋",
+                color: "from-sky-400 to-blue-400",
+                border: "border-sky-200",
+                badgeBg: "bg-sky-100 text-sky-700",
+                scenario: "Bạn gặp một người bạn mới trong câu lạc bộ tiếng Anh ở trường. Hãy chào hỏi và làm quen nhé!",
+                starters: [
+                    "Hi! I'm [Name]. Nice to meet you!",
+                    "How's it going today?",
+                    "What class are you in?"
+                ],
+                aiOpening: "Hi there! I'm Alex. I just joined the school English club today. What's your name?",
+                aiOpeningVi: "Chào bạn! Mình là Alex. Hôm nay mình mới tham gia câu lạc bộ tiếng Anh của trường. Bạn tên là gì vậy?"
+            },
+            {
+                id: 2,
+                title: "Daily Life & School",
+                viTitle: "Cuộc sống & Trường học",
+                emoji: "🎒",
+                color: "from-emerald-400 to-teal-400",
+                border: "border-emerald-200",
+                badgeBg: "bg-emerald-100 text-emerald-700",
+                scenario: "Trò chuyện với bạn cùng bàn về lịch học và hoạt động hàng ngày ở trường.",
+                starters: [
+                    "What time do you usually get up?",
+                    "What's your favorite subject?",
+                    "Do you have a lot of homework today?"
+                ],
+                aiOpening: "Hey! Monday mornings are always so sleepy, right? What's your favorite subject at school?",
+                aiOpeningVi: "Này! Sáng thứ Hai lúc nào cũng buồn ngủ nhỉ? Môn học yêu thích của bạn ở trường là gì?"
+            },
+            {
+                id: 3,
+                title: "Food & Favorite Drinks",
+                viTitle: "Đồ ăn & Thức uống yêu thích",
+                emoji: "🧋",
+                color: "from-orange-400 to-amber-400",
+                border: "border-orange-200",
+                badgeBg: "bg-orange-100 text-orange-700",
+                scenario: "Bạn đang đứng gọi món ở quán trà sữa / quán ăn vặt cùng bạn thân.",
+                starters: [
+                    "What kind of food do you like?",
+                    "Do you like bubble tea?",
+                    "What would you like to order?"
+                ],
+                aiOpening: "Welcome to Sunny Cafe! I'm super hungry today. Do you prefer pizza or noodles?",
+                aiOpeningVi: "Chào mừng đến Sunny Cafe! Hôm nay mình đói quá trời. Bạn thích pizza hay mì hơn?"
+            },
+            {
+                id: 4,
+                title: "Hobbies & Free Time",
+                viTitle: "Sở thích & Thời gian rảnh",
+                emoji: "🎮",
+                color: "from-pink-400 to-rose-400",
+                border: "border-pink-200",
+                badgeBg: "bg-pink-100 text-pink-700",
+                scenario: "Cuối tuần rồi! Hãy chia sẻ với nhau về sở thích lúc rảnh rỗi và rủ bạn đi chơi.",
+                starters: [
+                    "What do you do in your free time?",
+                    "Do you like listening to music?",
+                    "Are you free this weekend?"
+                ],
+                aiOpening: "Yay, it's the weekend soon! What do you usually do in your free time?",
+                aiOpeningVi: "Yay, sắp đến cuối tuần rồi! Lúc rảnh rỗi bạn thường làm gì thế?"
+            },
+            {
+                id: 5,
+                title: "Travel & Places",
+                viTitle: "Du lịch & Địa điểm thú vị",
+                emoji: "✈️",
+                color: "from-purple-400 to-indigo-400",
+                border: "border-purple-200",
+                badgeBg: "bg-purple-100 text-purple-700",
+                scenario: "Kể cho người bạn nước ngoài về nơi bạn đang sống hoặc chuyến đi đáng nhớ.",
+                starters: [
+                    "Where do you want to travel?",
+                    "Have you ever been to Da Lat?",
+                    "What's the weather like there?"
+                ],
+                aiOpening: "I love traveling and taking photos! If you could visit any place in the world, where would you go?",
+                aiOpeningVi: "Mình rất thích du lịch và chụp ảnh! Nếu được đi bất cứ đâu trên thế giới, bạn muốn đến nơi nào?"
+            },
+            {
+                id: 6,
+                title: "Dreams & Future",
+                viTitle: "Ước mơ & Tương lai",
+                emoji: "🚀",
+                color: "from-yellow-400 to-orange-400",
+                border: "border-yellow-200",
+                badgeBg: "bg-yellow-100 text-yellow-700",
+                scenario: "Chia sẻ về nghề nghiệp mơ ước hoặc mục tiêu tiếng Anh trong tương lai.",
+                starters: [
+                    "What do you want to be in the future?",
+                    "Why are you learning English?",
+                    "That sounds really cool!"
+                ],
+                aiOpening: "It's fun to dream about the future! What job would you like to do when you grow up?",
+                aiOpeningVi: "Mơ về tương lai thật vui nhỉ! Lớn lên bạn muốn làm công việc gì?"
+            }
+        ];
+
+        const FLASHCARDS = [
+            { unit: 1, en: "How's it going?", vi: "Dạo này bạn sao rồi?", ex: "Hey Lan! How's it going today?" },
+            { unit: 1, en: "Nice to meet you!", vi: "Rất vui được gặp bạn!", ex: "Hi, I'm Nam. Nice to meet you!" },
+            { unit: 2, en: "I usually wake up at...", vi: "Tôi thường thức dậy lúc...", ex: "I usually wake up at 6:30 AM." },
+            { unit: 2, en: "My favorite subject is...", vi: "Môn học yêu thích của tôi là...", ex: "My favorite subject is English." },
+            { unit: 3, en: "I'm crazy about...", vi: "Tôi cực kỳ mê...", ex: "I'm crazy about bubble tea!" },
+            { unit: 3, en: "What would you like to drink?", vi: "Bạn muốn uống gì nào?", ex: "What would you like to drink, juice or tea?" },
+            { unit: 4, en: "In my free time, I...", vi: "Lúc rảnh rỗi, tôi...", ex: "In my free time, I play badminton." },
+            { unit: 4, en: "Sounds awesome!", vi: "Nghe tuyệt quá đi!", ex: "Let's watch a movie! - Sounds awesome!" },
+            { unit: 5, en: "I'd love to visit...", vi: "Tôi rất muốn đến thăm...", ex: "I'd love to visit Da Nang next summer." },
+            { unit: 5, en: "The weather is sunny.", vi: "Thời tiết rất có nắng / đẹp trời.", ex: "The weather is sunny and cool today." },
+            { unit: 6, en: "I hope to become a...", vi: "Tôi hy vọng sẽ trở thành...", ex: "I hope to become a designer." },
+            { unit: 6, en: "How about you?", vi: "Còn bạn thì sao? (Câu hỏi nối tiếp)", ex: "I love music. How about you?" }
+        ];
+
+        // ================= APP STATE =================
+        let state = {
+            xp: 0,
+            streak: 1,
+            voiceSpeed: 1.0,
+            userLevel: "Mới bắt đầu",
+            showTranslation: true,
+            reflexMode: false,
+            currentUnitId: 1,
+            chatHistory: [],
+            currentCardIndex: 0,
+            filteredCards: [...FLASHCARDS],
+            lastVisit: new Date().toDateString()
+        };
+
+        let reflexInterval = null;
+        let recognition = null;
+        let isRecording = false;
+
+        // ================= INITIALIZATION =================
+        function initApp() {
+            loadState();
+            renderStats();
+            renderUnitsGrid();
+            populateSelects();
+            switchTab('home');
+            renderFlashcards();
+            initSpeechRecognition();
+            lucide.createIcons();
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('speakmate_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    // Check streak
+                    const today = new Date().toDateString();
+                    if (state.lastVisit !== today) {
+                        state.streak = (state.streak || 1) + 1;
+                        state.lastVisit = today;
+                        saveState();
+                    }
+                }
+            } catch (e) { console.warn("Could not load state"); }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('speakmate_state_v1', JSON.stringify({
+                    xp: state.xp,
+                    streak: state.streak,
+                    voiceSpeed: state.voiceSpeed,
+                    userLevel: state.userLevel,
+                    lastVisit: state.lastVisit
+                }));
+            } catch (e) {}
+        }
+
+        function addXP(amount, reason = "") {
+            state.xp += amount;
+            saveState();
+            renderStats();
+            showToast(`+${amount} XP ⭐ ${reason}`, "success");
+        }
+
+        function renderStats() {
+            document.getElementById('stat-xp').innerText = state.xp;
+            document.getElementById('stat-streak').innerText = state.streak;
+            const lv = Math.floor(state.xp / 50) + 1;
+            const titles = ["Tân binh", "Chăm chỉ", "Tự tin", "Siêu sao", "Bậc thầy"];
+            const title = titles[Math.min(lv - 1, titles.length - 1)];
+            document.getElementById('stat-level').innerText = `Lv.${lv} ${title}`;
+        }
+
+        // ================= NAVIGATION =================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm whitespace-nowrap transition-all border-2 bg-white text-slate-600 border-slate-200 hover:bg-sky-50 hover:border-sky-200";
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-extrabold text-sm whitespace-nowrap transition-all border-2 bg-sky-400 text-white border-sky-500 shadow-sm";
+            }
+
+            if (tabId === 'roleplay' && state.chatHistory.length === 0) {
+                resetRoleplayChat();
+            }
+            lucide.createIcons();
+        }
+
+        function switchStudySubtab(sub) {
+            document.querySelectorAll('.study-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`study-${sub}`).classList.remove('hidden');
+            document.querySelectorAll('.study-sub-btn').forEach(btn => {
+                btn.className = "study-sub-btn px-4 py-2 rounded-xl font-extrabold text-sm text-slate-600 hover:bg-slate-100 transition";
+            });
+            const active = document.getElementById(`subtab-${sub}`);
+            active.className = "study-sub-btn px-4 py-2 rounded-xl font-extrabold text-sm bg-emerald-400 text-white shadow-sm transition";
+        }
+
+        // ================= RENDER UNITS =================
+        function renderUnitsGrid() {
+            const grid = document.getElementById('units-grid');
+            grid.innerHTML = UNITS.map(u => `
+                <div class="bg-white rounded-[2rem] p-5 border-4 ${u.border} shadow-sm hover:shadow-clay transition-all hover:-translate-y-1 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${u.color} text-white flex items-center justify-center text-3xl shadow-md group-hover:scale-110 transition-transform">
+                                ${u.emoji}
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${u.badgeBg}">
+                                Unit ${u.id}
+                            </span>
+                        </div>
+                        <h4 class="font-display font-black text-xl text-slate-800">${u.title}</h4>
+                        <p class="text-slate-500 font-bold text-sm mb-3">${u.viTitle}</p>
+                        
+                        <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 border border-slate-100 mb-4">
+                            <p class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide">Mẫu câu gợi ý:</p>
+                            ${u.starters.map(s => `<p class="text-xs font-bold text-slate-700 flex items-start gap-1.5"><span class="text-sky-400">💬</span> "${s}"</p>`).join('')}
+                        </div>
+                    </div>
+
+                    <button onclick="startRoleplayUnit(${u.id})" class="w-full btn-tactile bg-gradient-to-r ${u.color} text-white font-black py-3 rounded-2xl shadow-btn-bounce flex items-center justify-center gap-2 text-sm">
+                        <span>🎤</span> Bắt đầu luyện nói ngay
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function populateSelects() {
+            const rpSelect = document.getElementById('roleplay-unit-select');
+            const fcSelect = document.getElementById('flashcard-unit-filter');
+            UNITS.forEach(u => {
+                rpSelect.innerHTML += `<option value="${u.id}">Unit ${u.id}: ${u.title} (${u.emoji})</option>`;
+                fcSelect.innerHTML += `<option value="${u.id}">Unit ${u.id}: ${u.title}</option>`;
+            });
+        }
+
+        // ================= ROLEPLAY CHATBOT =================
+        function startRoleplayUnit(unitId) {
+            state.currentUnitId = unitId;
+            document.getElementById('roleplay-unit-select').value = unitId;
+            switchTab('roleplay');
+            resetRoleplayChat();
+        }
+
+        function changeRoleplayScenario() {
+            state.currentUnitId = parseInt(document.getElementById('roleplay-unit-select').value);
+            resetRoleplayChat();
+        }
+
+        function resetRoleplayChat() {
+            stopReflexTimer();
+            const unit = UNITS.find(u => u.id === state.currentUnitId) || UNITS[0];
+            document.getElementById('scenario-desc').innerText = `Tình huống: ${unit.scenario}`;
+            state.chatHistory = [{
+                role: 'ai',
+                en: unit.aiOpening,
+                vi: unit.aiOpeningVi
+            }];
+            renderChatMessages();
+            document.getElementById('hint-box').classList.add('hidden');
+            if (state.reflexMode) startReflexTimer();
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = state.chatHistory.map((msg, idx) => {
+                if (msg.role === 'ai') {
+                    return `
+                    <div class="flex items-start gap-3 animate-pop max-w-[88%] sm:max-w-[78%]">
+                        <div class="w-10 h-10 shrink-0 rounded-2xl bg-sky-400 text-white flex items-center justify-center text-xl shadow-sm border-2 border-white">🤖</div>
+                        <div class="bg-white border-2 border-sky-100 rounded-2xl rounded-tl-none p-3.5 shadow-sm space-y-1.5">
+                            <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed">${msg.en}</p>
+                            ${state.showTranslation && msg.vi ? `<p class="text-xs font-semibold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">🇻🇳 ${msg.vi}</p>` : ''}
+                            <div class="pt-1 flex items-center gap-2">
+                                <button onclick="speakText(\`${escapeQuotes(msg.en)}\`)" class="text-[11px] font-extrabold text-sky-600 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-full flex items-center gap-1 transition">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Nghe AI đọc
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                } else {
+                    return `
+                    <div class="flex items-start gap-3 justify-end animate-pop ml-auto max-w-[88%] sm:max-w-[78%]">
+                        <div class="bg-gradient-to-r from-sky-400 to-blue-500 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm">
+                            <p class="font-bold text-sm sm:text-base leading-relaxed">${msg.en}</p>
+                        </div>
+                        <div class="w-10 h-10 shrink-0 rounded-2xl bg-yellow-300 text-slate-800 flex items-center justify-center text-xl shadow-sm border-2 border-white">😄</div>
+                    </div>`;
+                }
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function showChatTyping() {
+            const container = document.getElementById('chat-messages');
+            const id = 'typing-indicator';
+            if (document.getElementById(id)) return;
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = "flex items-start gap-3 animate-pop";
+            div.innerHTML = `
+                <div class="w-10 h-10 rounded-2xl bg-sky-400 text-white flex items-center justify-center text-xl shadow-sm border-2 border-white">🤖</div>
+                <div class="bg-white border-2 border-sky-100 rounded-2xl rounded-tl-none px-4 py-3.5 flex items-center gap-1.5">
+                    <div class="w-2.5 h-2.5 bg-sky-400 rounded-full typing-dot"></div>
+                    <div class="w-2.5 h-2.5 bg-sky-400 rounded-full typing-dot"></div>
+                    <div class="w-2.5 h-2.5 bg-sky-400 rounded-full typing-dot"></div>
+                </div>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeChatTyping() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        async function sendRoleplayMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            stopReflexTimer();
+            input.value = '';
+            document.getElementById('hint-box').classList.add('hidden');
+
+            state.chatHistory.push({ role: 'user', en: text });
+            renderChatMessages();
+            showChatTyping();
+            addXP(5, "Luyện phản xạ nói");
+
+            const unit = UNITS.find(u => u.id === state.currentUnitId) || UNITS[0];
+            const recentConvo = state.chatHistory.slice(-6).map(m => `${m.role === 'ai' ? 'Partner' : 'Student'}: ${m.en}`).join('\n');
+
+            const sysPrompt = `You are a friendly English conversation partner named Alex, inspired by the "Nice Talking With You" textbook. 
+Topic: ${unit.title} (${unit.scenario}).
+Student Level: ${state.userLevel}.
+Keep your English response short (1-2 natural, cheerful sentences), easy to understand, and ALWAYS end with a simple follow-up question to keep the conversation going.
+Return ONLY a JSON object with keys: "en" (your English reply) and "vi" (natural Vietnamese translation of your reply).`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    en: { type: "STRING" },
+                    vi: { type: "STRING" }
+                },
+                required: ["en", "vi"]
+            };
+
+            try {
+                const raw = await callGeminiAPI(`Conversation so far:\n${recentConvo}\n\nRespond to the student naturally.`, sysPrompt, schema);
+                const parsed = JSON.parse(raw);
+                removeChatTyping();
+                state.chatHistory.push({ role: 'ai', en: parsed.en, vi: parsed.vi });
+                renderChatMessages();
+                speakText(parsed.en);
+                if (state.reflexMode) startReflexTimer();
+            } catch (err) {
+                removeChatTyping();
+                state.chatHistory.push({ role: 'ai', en: "Oh, that's really cool! Tell me more about it!", vi: "Ồ, nghe thú vị thật đó! Kể thêm cho mình nghe đi!" });
+                renderChatMessages();
+                showToast("Mạng hơi chập chờn, SpeakMate dùng câu dự phòng nhé!", "warning");
+            }
+        }
+
+        async function getRoleplayHint() {
+            const box = document.getElementById('hint-box');
+            const content = document.getElementById('hint-content');
+            box.classList.remove('hidden');
+            content.innerHTML = `<span class="text-xs font-bold text-amber-600 animate-pulse">Đang tạo gợi ý siêu dễ cho bạn...</span>`;
+
+            const lastAI = [...state.chatHistory].reverse().find(m => m.role === 'ai')?.en || "How are you?";
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    hints: {
+                        type: "ARRAY",
+                        items: { type: "STRING" }
+                    }
+                },
+                required: ["hints"]
+            };
+
+            try {
+                const raw = await callGeminiAPI(`Give 3 very short, easy English reply ideas (for a ${state.userLevel} student) to answer this question: "${lastAI}"`, "You are a helpful English teacher.", schema);
+                const parsed = JSON.parse(raw);
+                content.innerHTML = parsed.hints.map(h => `
+                    <button onclick="document.getElementById('chat-input').value = \`${escapeQuotes(h)}\`; document.getElementById('chat-input').focus();" class="bg-white hover:bg-amber-100 border-2 border-amber-300 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                        ${h}
+                    </button>
+                `).join('');
+            } catch (e) {
+                content.innerHTML = `<button onclick="document.getElementById('chat-input').value = 'Yes, I really like it!';" class="bg-white border-2 border-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl">Yes, I really like it!</button>`;
+            }
+        }
+
+        function toggleTranslation() {
+            state.showTranslation = !state.showTranslation;
+            document.getElementById('vi-status-text').innerText = state.showTranslation ? "BẬT" : "TẮT";
+            renderChatMessages();
+        }
+
+        function toggleReflexMode() {
+            state.reflexMode = !state.reflexMode;
+            document.getElementById('reflex-status-text').innerText = state.reflexMode ? "BẬT" : "TẮT";
+            const banner = document.getElementById('reflex-banner');
+            if (state.reflexMode) {
+                banner.classList.remove('hidden');
+                startReflexTimer();
+                showToast("⚡ Chế độ phản xạ 10 giây đã BẬT!", "info");
+            } else {
+                banner.classList.add('hidden');
+                stopReflexTimer();
+            }
+        }
+
+        function startReflexTimer() {
+            stopReflexTimer();
+            let timeLeft = 10;
+            const timerEl = document.getElementById('reflex-timer');
+            timerEl.innerText = `${timeLeft}s`;
+            reflexInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = `${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    stopReflexTimer();
+                    timerEl.innerText = "Hết giờ!";
+                    showToast("⏰ Hết 10 giây rồi! Nhấn 'Gợi ý' nếu bí từ nhé!", "warning");
+                }
+            }, 1000);
+        }
+
+        function stopReflexTimer() {
+            if (reflexInterval) {
+                clearInterval(reflexInterval);
+                reflexInterval = null;
+            }
+        }
+
+        // ================= TUTOR AI =================
+        function fillTutorSample(text) {
+            document.getElementById('tutor-input').value = text;
+        }
+
+        async function analyzeWithTutorAI() {
+            const text = document.getElementById('tutor-input').value.trim();
+            if (!text) {
+                showToast("Bạn hãy nhập một câu để Gia sư phân tích nhé!", "warning");
+                return;
+            }
+
+            document.getElementById('tutor-loading').classList.remove('hidden');
+            document.getElementById('tutor-result').classList.add('hidden');
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    score: { type: "INTEGER" },
+                    corrected: { type: "STRING" },
+                    explanationVi: { type: "STRING" },
+                    alternatives: { type: "ARRAY", items: { type: "STRING" } },
+                    followUpQuestion: { type: "STRING" }
+                },
+                required: ["score", "corrected", "explanationVi", "alternatives", "followUpQuestion"]
+            };
+
+            const sysPrompt = `You are a cheerful, encouraging English Tutor for Vietnamese students (level: ${state.userLevel}).
+Analyze the student's input. If it's Vietnamese, translate it to natural English and explain. If it's English, rate its naturalness out of 10, fix any grammar/vocabulary mistakes, explain briefly in friendly Vietnamese, give 2 more natural ways to say it, and ask 1 short follow-up question in English to practice reflex.`;
+
+            try {
+                const raw = await callGeminiAPI(`Student input: "${text}"`, sysPrompt, schema);
+                const res = JSON.parse(raw);
+                document.getElementById('tutor-loading').classList.add('hidden');
+                addXP(10, "Học cùng Tutor AI");
+
+                const resDiv = document.getElementById('tutor-result');
+                resDiv.classList.remove('hidden');
+                resDiv.innerHTML = `
+                    <div class="bg-white rounded-[2rem] p-6 border-4 border-purple-200 shadow-clay space-y-5">
+                        <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+                            <div>
+                                <span class="text-xs font-extrabold text-purple-500 uppercase">Đánh giá độ tự nhiên</span>
+                                <h4 class="font-display font-black text-2xl text-slate-800">Kết quả phân tích 🎉</h4>
+                            </div>
+                            <div class="bg-gradient-to-br from-yellow-300 to-orange-400 text-slate-900 font-black text-2xl px-5 py-2.5 rounded-2xl shadow-sm border-2 border-white">
+                                ${res.score}/10 ⭐
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 space-y-2">
+                            <p class="text-xs font-extrabold text-emerald-700 uppercase">✅ Câu chuẩn & tự nhiên nhất:</p>
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <p class="font-black text-lg text-emerald-900">"${res.corrected}"</p>
+                                <button onclick="speakText(\`${escapeQuotes(res.corrected)}\`)" class="bg-white border border-emerald-300 text-emerald-700 px-3 py-1 rounded-full text-xs font-extrabold flex items-center gap-1 hover:bg-emerald-100">
+                                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Nghe mẫu
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                            <p class="text-xs font-extrabold text-sky-700 uppercase mb-1">💡 Giải thích từ Gia sư:</p>
+                            <p class="font-bold text-slate-700 text-sm leading-relaxed">${res.explanationVi}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-xs font-extrabold text-pink-600 uppercase">✨ 2 cách nói tự nhiên hơn (Natural Alternatives):</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${res.alternatives.map(alt => `
+                                    <div class="bg-pink-50 border-2 border-pink-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                                        <span class="font-bold text-sm text-pink-900">${alt}</span>
+                                        <button onclick="speakText(\`${escapeQuotes(alt)}\`)" class="shrink-0 text-pink-600 hover:bg-pink-200 p-1.5 rounded-lg">
+                                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4">
+                            <p class="text-xs font-extrabold text-purple-700 uppercase mb-1">⚡ Câu hỏi nối tiếp để bạn phản xạ:</p>
+                            <p class="font-black text-purple-900">"${res.followUpQuestion}"</p>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+            } catch (err) {
+                document.getElementById('tutor-loading').classList.add('hidden');
+                showToast("Không thể kết nối AI lúc này, bạn thử lại nhé!", "warning");
+            }
+        }
+
+        // ================= FLASHCARDS =================
+        function renderFlashcards() {
+            const filter = document.getElementById('flashcard-unit-filter').value;
+            state.filteredCards = filter === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.unit == filter);
+            state.currentCardIndex = 0;
+            updateCardDisplay();
+        }
+
+        function updateCardDisplay() {
+            const card = state.filteredCards[state.currentCardIndex];
+            if (!card) return;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            document.getElementById('fc-badge').innerText = `Unit ${card.unit}`;
+            document.getElementById('fc-front-en').innerText = card.en;
+            document.getElementById('fc-back-vi').innerText = card.vi;
+            document.getElementById('fc-back-example').innerText = `"${card.ex}"`;
+            document.getElementById('fc-counter').innerText = `${state.currentCardIndex + 1} / ${state.filteredCards.length}`;
+        }
+
+        function flipCurrentCard() {
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180');
+        }
+
+        function nextCard() {
+            state.currentCardIndex = (state.currentCardIndex + 1) % state.filteredCards.length;
+            updateCardDisplay();
+            addXP(2, "Ôn thẻ từ vựng");
+        }
+
+        function prevCard() {
+            state.currentCardIndex = (state.currentCardIndex - 1 + state.filteredCards.length) % state.filteredCards.length;
+            updateCardDisplay();
+        }
+
+        // ================= AI QUIZ GENERATOR =================
+        async function generateAIQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `<div class="bg-white rounded-[2rem] p-8 text-center font-extrabold text-yellow-600 animate-pulse border-2 border-yellow-200">🎲 Gemini AI đang soạn 3 câu hỏi phản xạ siêu vui cho bạn...</div>`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    questions: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                q: { type: "STRING" },
+                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                answerIndex: { type: "INTEGER" },
+                                explainVi: { type: "STRING" }
+                            },
+                            required: ["q", "options", "answerIndex", "explainVi"]
+                        }
+                    }
+                },
+                required: ["questions"]
+            };
+
+            try {
+                const raw = await callGeminiAPI("Generate 3 fun multiple-choice English conversation reflex questions inspired by 'Nice Talking With You' for Vietnamese beginners. Include 3 short answer options per question.", "You are a fun English quiz master.", schema);
+                const data = JSON.parse(raw);
+                container.innerHTML = data.questions.map((item, qIdx) => `
+                    <div class="bg-white rounded-[2rem] p-5 border-4 border-yellow-100 shadow-sm space-y-3 animate-pop">
+                        <p class="font-display font-black text-lg text-slate-800"><span class="text-yellow-500 mr-1">Câu ${qIdx + 1}:</span> ${item.q}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            ${item.options.map((opt, oIdx) => `
+                                <button onclick="checkQuizAnswer(this, ${oIdx === item.answerIndex}, \`${escapeQuotes(item.explainVi)}\`, ${qIdx})" class="quiz-opt-${qIdx} text-left bg-slate-50 hover:bg-yellow-50 border-2 border-slate-200 hover:border-yellow-300 rounded-xl p-3 font-bold text-sm transition">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <p id="quiz-explain-${qIdx}" class="hidden text-xs font-bold p-3 rounded-xl"></p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = `<div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 text-center font-bold text-rose-600">Có lỗi nhỏ khi tạo đề, bạn nhấn thử lại nhé!</div>`;
+            }
+        }
+
+        function checkQuizAnswer(btn, isCorrect, explain, qIdx) {
+            const explainEl = document.getElementById(`quiz-explain-${qIdx}`);
+            document.querySelectorAll(`.quiz-opt-${qIdx}`).forEach(b => b.disabled = true);
+            if (isCorrect) {
+                btn.className = "text-left bg-emerald-100 border-2 border-emerald-400 text-emerald-800 rounded-xl p-3 font-black text-sm";
+                explainEl.className = "block text-xs font-bold p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200";
+                explainEl.innerHTML = `✅ Chính xác! ${explain}`;
+                addXP(5, "Trả lời đúng Quiz");
+            } else {
+                btn.className = "text-left bg-rose-100 border-2 border-rose-400 text-rose-800 rounded-xl p-3 font-black text-sm";
+                explainEl.className = "block text-xs font-bold p-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200";
+                explainEl.innerHTML = `💡 Chưa đúng rồi! ${explain}`;
+            }
+        }
+
+        // ================= STUDY PLAN GENERATOR =================
+        async function generateStudyPlan() {
+            const goal = document.getElementById('plan-goal').value;
+            const time = document.getElementById('plan-time').value;
+            const resEl = document.getElementById('plan-result');
+            resEl.classList.remove('hidden');
+            resEl.innerHTML = `<p class="font-extrabold text-indigo-600 animate-pulse text-center py-6">✨ AI đang thiết kế kế hoạch học 7 ngày thật xịn cho bạn...</p>`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    days: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                day: { type: "STRING" },
+                                task: { type: "STRING" }
+                            },
+                            required: ["day", "task"]
+                        }
+                    }
+                },
+                required: ["days"]
+            };
+
+            try {
+                const raw = await callGeminiAPI(`Create a fun 7-day English speaking plan in Vietnamese for a student whose goal is "${goal}" and studies "${time}". Keep each day's task short, practical, and encouraging.`, "You are a friendly Vietnamese study coach.", schema);
+                const parsed = JSON.parse(raw);
+                resEl.innerHTML = `
+                    <h4 class="font-display font-black text-xl text-indigo-700 mb-3">📅 Lộ trình 7 ngày dành riêng cho bạn</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${parsed.days.map(d => `
+                            <div class="bg-indigo-50/70 border-2 border-indigo-100 rounded-2xl p-3.5">
+                                <span class="inline-block bg-indigo-500 text-white text-xs font-black px-2.5 py-0.5 rounded-full mb-1.5">${d.day}</span>
+                                <p class="font-bold text-slate-700 text-sm">${d.task}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                addXP(10, "Lập kế hoạch học tập");
+            } catch (e) {
+                resEl.innerHTML = `<p class="text-rose-500 font-bold text-center">Không thể tạo kế hoạch lúc này, bạn thử lại nhé!</p>`;
+            }
+        }
+
+        // ================= SPEECH API (TTS & STT) =================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Trình duyệt không hỗ trợ đọc giọng nói", "warning");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = state.voiceSpeed;
+            utter.pitch = 1.05;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+        }
+
+        function toggleSpeechRecognition(target) {
+            if (!recognition) {
+                showToast("Trình duyệt chưa hỗ trợ thu âm giọng nói. Hãy thử Chrome hoặc Edge nhé!", "warning");
+                return;
+            }
+            const btn = document.getElementById(target === 'roleplay' ? 'btn-mic-roleplay' : 'btn-mic-tutor');
+            const status = target === 'roleplay' ? document.getElementById('mic-status-roleplay') : null;
+
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+
+            isRecording = true;
+            btn.classList.add('mic-recording');
+            if (status) status.classList.remove('hidden');
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                if (target === 'roleplay') {
+                    document.getElementById('chat-input').value = transcript;
+                    sendRoleplayMessage();
+                } else {
+                    document.getElementById('tutor-input').value = transcript;
+                }
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                btn.classList.remove('mic-recording');
+                if (status) status.classList.add('hidden');
+            };
+
+            recognition.onerror = () => {
+                isRecording = false;
+                btn.classList.remove('mic-recording');
+                if (status) status.classList.add('hidden');
+                showToast("Không nghe rõ tiếng, bạn nhấn mic nói lại nhé!", "warning");
+            };
+
+            recognition.start();
+        }
+
+        // ================= SETTINGS MODAL =================
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('flex');
+            updateSettingsUI();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+            document.getElementById('settings-modal').classList.remove('flex');
+        }
+
+        function setVoiceSpeed(speed) {
+            state.voiceSpeed = speed;
+            saveState();
+            updateSettingsUI();
+            speakText("Hello! This is my new speaking speed.");
+        }
+
+        function setUserLevel(lvl) {
+            state.userLevel = lvl;
+            saveState();
+            updateSettingsUI();
+        }
+
+        function updateSettingsUI() {
+            document.querySelectorAll('.speed-opt').forEach(btn => {
+                const active = parseFloat(btn.dataset.speed) === state.voiceSpeed;
+                btn.className = `speed-opt py-2.5 rounded-xl font-extrabold text-sm border-2 transition ${active ? 'bg-sky-400 text-white border-sky-500' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+            });
+            document.querySelectorAll('.lvl-opt').forEach(btn => {
+                const active = btn.dataset.lvl === state.userLevel;
+                btn.className = `lvl-opt py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition ${active ? 'bg-purple-500 text-white border-purple-600' : 'bg-slate-50 text-slate-600 border-slate-200'}`;
+            });
+        }
+
+        // ================= UTILS =================
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: "bg-emerald-500 text-white border-emerald-600",
+                warning: "bg-amber-400 text-slate-900 border-amber-500",
+                info: "bg-sky-500 text-white border-sky-600"
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-2xl border-2 font-extrabold text-sm shadow-lg animate-pop ${colors[type]}`;
+            el.innerText = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function escapeQuotes(str) {
+            return (str || '').replace(/`/g, "'").replace(/"/g, '&quot;');
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
